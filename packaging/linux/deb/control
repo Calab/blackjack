@@ -1,0 +1,10 @@
+Package: csd-blackjack
+Version: @VERSION@
+Section: games
+Priority: optional
+Architecture: amd64
+Maintainer: CSD <apps@csd.ca>
+Depends: libopenal1, libpulse0
+Description: Blackjack card game
+ CSD Blackjack is a blackjack card game for the desktop, with
+ splitting, doubling down, insurance and several card designs.

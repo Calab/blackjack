@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=CSD Blackjack
+GenericName=Card Game
+Comment=A blackjack card game
+Exec=csd-blackjack
+Type=Application
+Terminal=false
+Icon=ca.csd.blackjack
+Categories=Game;CardGame;
+Keywords=game;blackjack;cards;casino;twenty-one;
+StartupWMClass=Blackjack

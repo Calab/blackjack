@@ -1,0 +1,35 @@
+name: csd-blackjack
+title: CSD Blackjack
+base: core24
+adopt-info: binary   # the version is set from the package in the part below
+license: GPL-3.0-or-later
+contact: snapcraft@csd.ca
+website: https://github.com/Calab/blackjack
+summary: A blackjack card game
+description: |
+  CSD Blackjack is a blackjack card game for the desktop. It supports
+  splitting, doubling down and insurance, and lets you choose between
+  several card designs and card backs.
+confinement: strict
+grade: stable
+
+apps:
+  csd-blackjack:
+    command: bin/csd-blackjack
+    extensions: [gnome]
+    plugs:
+      - opengl
+      - audio-playback
+
+parts:
+  binary:
+    plugin: dump
+    override-pull: |
+      craftctl default
+      craftctl set version="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$CRAFT_PROJECT_DIR/src/csd_blackjack/__init__.py")"
+    source: dist
+    organize:
+      csd-blackjack: bin/csd-blackjack
+    stage-packages:
+      - libopenal1
+      - libpulse0

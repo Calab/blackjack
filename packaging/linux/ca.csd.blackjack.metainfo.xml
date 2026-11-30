@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>ca.csd.blackjack</id>
+
+  <name>CSD Blackjack</name>
+  <summary>A blackjack card game</summary>
+
+  <developer id="ca.csd">
+    <name>CSD</name>
+  </developer>
+
+  <url type="homepage">https://github.com/Calab/blackjack/</url>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <description>
+    <p>
+      CSD Blackjack is a blackjack card game for the desktop. It supports
+      splitting, doubling down and insurance, and lets you choose between
+      several card designs and card backs.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">ca.csd.blackjack.desktop</launchable>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="1.0.1" date="2026-11-30">
+      <description>
+        <p>Reorganized the project and release packaging, corrected the license information, and added a --version option.</p>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-11-11">
+      <description>
+        <p>Initial stable release of CSD Blackjack.</p>
+      </description>
+    </release>
+  </releases>
+</component>
