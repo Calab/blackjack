@@ -1,15 +1,51 @@
-/*
+# 1. Ignore everything by default (new files must be whitelisted on purpose)
+*
 
-!/csd-blackjack.py
-!/resources
-!/requirements.txt
-!/README.md
-!/license.txt
-!/*.ico
-!/*.icns
-!/*icon.png
-!/screenshot*.png
+# 2. Un-ignore root project files
 !.gitignore
+!.python-version
+!pyproject.toml
+!README.md
+!LICENSE
+!screenshot*.png
 
-git*.png
-__pycache__
+# 3. Un-ignore Python source code and assets (src/csd_blackjack/assets),
+#    excluding caches and build metadata
+!src/
+!src/**
+src/csd_blackjack.egg-info/
+__pycache__/
+*.py[cod]
+
+# 4. CI workflow and release scripts
+!.github/
+!.github/**
+!packaging/
+!packaging/version.py
+!packaging/release.sh
+!packaging/pyinstaller/
+!packaging/pyinstaller/*.spec
+
+# 5. Linux packaging metadata & icons (keeping deb/build/ ignored)
+!packaging/linux/
+!snap/
+!snap/snapcraft.yaml
+!snap/gui/
+!snap/gui/**
+!packaging/linux/*.desktop
+!packaging/linux/*.metainfo.xml
+!packaging/linux/icons/
+!packaging/linux/icons/**
+!packaging/linux/deb/
+!packaging/linux/deb/control
+!packaging/linux/deb/copyright
+!packaging/linux/deb/build-deb.sh
+
+# 6. Windows & macOS icons
+!packaging/windows/
+!packaging/windows/*.ico
+!packaging/macos/
+!packaging/macos/*.icns
+
+# Repository social-preview image: kept here locally, not tracked
+.github/git-icon.png

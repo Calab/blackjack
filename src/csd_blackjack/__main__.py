@@ -2,10 +2,9 @@
 """
 Blackjack - a pyglet card game.
 
-Folder layout (blackjack.py sits next to the resources folder):
+Folder layout (the assets folder sits next to this file, __main__.py):
 
-    blackjack.py
-    resources/
+    assets/
         background.png   (optional) drawn behind the table
         card-backs/      back_1.png, back_2.png, ...      card back designs
         cards_1/         2C.png ... AS.png, empty.png     a set of card faces
@@ -15,7 +14,7 @@ Folder layout (blackjack.py sits next to the resources folder):
 
     The "Faces" and "Back" buttons switch to the next card-face set and the
     next card back; the choice is remembered.  (An older single
-    resources/cards folder with back_dark.png still works as a fallback.)
+    assets/cards folder with back_dark.png still works as a fallback.)
 
 Rules
     * 6-deck shoe, reshuffled when it runs low.
@@ -50,6 +49,8 @@ import zlib
 import pyglet
 from pyglet import shapes
 from pyglet.window import key, mouse
+
+from csd_blackjack import __version__
 
 # --------------------------------------------------------------------------
 # Settings
@@ -94,7 +95,7 @@ TEXT_DISABLED = (140, 148, 144, 255)
 # --------------------------------------------------------------------------
 def resource_dir():
     base = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
-    return os.path.join(base, "resources")
+    return os.path.join(base, "assets")
 
 
 def config_dir(app_name=APP_NAME):
@@ -285,7 +286,7 @@ def numbered_entries(folder, pattern):
 
 
 def find_face_sets(root):
-    """[(name, folder)] for every complete resources/cards_N folder."""
+    """[(name, folder)] for every complete assets/cards_N folder."""
     sets = []
     for _, name, path in numbered_entries(root, re.compile(r"cards_(\d+)")):
         if not os.path.isdir(path):
@@ -304,7 +305,7 @@ def find_face_sets(root):
 
 
 def find_backs(root, face_sets):
-    """[(name, path)] for resources/card-backs/back_N.png, sorted by N."""
+    """[(name, path)] for assets/card-backs/back_N.png, sorted by N."""
     folder = os.path.join(root, "card-backs")
     backs = [(os.path.splitext(name)[0], path)
              for _, name, path in numbered_entries(folder, re.compile(r"back_(\d+)\.png", re.I))
@@ -729,7 +730,7 @@ class Hand:
 # The game window
 # --------------------------------------------------------------------------
 class BlackjackWindow(pyglet.window.Window):
-    _ready = False              # True once all resources are loaded and the UI is built
+    _ready = False              # True once all assets are loaded and the UI is built
     _load_scheduled = False
 
     def __init__(self, store):
@@ -822,7 +823,7 @@ class BlackjackWindow(pyglet.window.Window):
         back_index = self.saved_index(self.back_list, self.saved["card_back"])
         faces = self.face_loader(face_index)
         back = self.back_loader(back_index)
-        log(f"Resources folder: {root}")
+        log(f"Assets folder: {root}")
         log(f"Card face sets: {', '.join(n for n, _ in self.face_sets)}")
         log(f"Card backs: {', '.join(n for n, _ in self.back_list)}")
         bg_path = find_file(root, "background.png")
@@ -881,8 +882,8 @@ class BlackjackWindow(pyglet.window.Window):
             pyglet.clock.unschedule(self.load_tick)
             if isinstance(exc, FileNotFoundError):
                 self.load_error = (f"Missing resource file: {exc.filename}\n"
-                                   "The 'resources' folder (with 'cards_1', 'card-backs' "
-                                   "and 'sounds') must be next to blackjack.py.")
+                                   "The 'assets' folder (with 'cards_1', 'card-backs' "
+                                   "and 'sounds') must be next to __main__.py.")
             else:
                 self.load_error = f"Could not load the card images: {exc}"
             log(self.load_error)
@@ -1706,7 +1707,7 @@ class BlackjackWindow(pyglet.window.Window):
         else:
             items, index, word = self.back_list, self.back_index, "card backs"
         if len(items) < 2:
-            self.reject(f"No other {word} were found in the resources folder.")
+            self.reject(f"No other {word} were found in the assets folder.")
             return
         index = (index + 1) % len(items)
         images = self.face_loader(index) if kind == "faces" else self.back_loader(index)
@@ -2017,6 +2018,9 @@ class BlackjackWindow(pyglet.window.Window):
 
 # --------------------------------------------------------------------------
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in ("--version", "-V"):
+        print(f"csd-blackjack {__version__}")
+        return
     store = Store()
     window = BlackjackWindow(store)
     pyglet.app.run(interval=1 / 60.0)
