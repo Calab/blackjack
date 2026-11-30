@@ -8,6 +8,7 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:                # manual test run: builds everything, makes no release
 
 jobs:
   build:
@@ -38,6 +39,7 @@ jobs:
           python -m pip install ".[dev]"
 
       - name: Check the tag matches the version in the code
+        if: github.ref_type == 'tag'
         run: |
           python packaging/version.py check
           test "$GITHUB_REF_NAME" = "$(python packaging/version.py tag)" || {
@@ -66,10 +68,20 @@ jobs:
               ;;
             Windows)
               cp dist/csd-blackjack.exe "out/csd-blackjack-$VERSION-${{ matrix.label }}.exe"
+              # Installer (Inno Setup); skip the install if the runner image already has it
+              ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+              [ -x "$ISCC" ] || choco install innosetup -y --no-progress
+              MSYS2_ARG_CONV_EXCL="*" "$ISCC" "/DAppVersion=$VERSION" \
+                "/DSourceExe=$(cygpath -w "$PWD/dist/csd-blackjack.exe")" \
+                "/O$(cygpath -w "$PWD/out")" packaging/windows/csd-blackjack.iss
               ;;
             macOS)
-              ditto -c -k --keepParent "dist/CSD Blackjack.app" \
-                "out/csd-blackjack-$VERSION-${{ matrix.label }}.zip"
+              # Disk image: the app plus an Applications shortcut to drag it onto
+              mkdir dmg-staging
+              ditto "dist/CSD Blackjack.app" "dmg-staging/CSD Blackjack.app"
+              ln -s /Applications dmg-staging/Applications
+              hdiutil create -volname "CSD Blackjack" -srcfolder dmg-staging \
+                -ov -format UDZO "out/csd-blackjack-$VERSION-${{ matrix.label }}.dmg"
               ;;
           esac
           ls -l out
@@ -82,6 +94,7 @@ jobs:
   release:
     name: Create draft release
     needs: build                    # only runs if every build succeeded
+    if: github.ref_type == 'tag'    # manual test runs stop after the builds
     runs-on: ubuntu-24.04
     permissions:
       contents: write               # needed to create a release
