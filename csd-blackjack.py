@@ -10,8 +10,8 @@ Folder layout (blackjack.py sits next to the resources folder):
         card-backs/      back_1.png, back_2.png, ...      card back designs
         cards_1/         2C.png ... AS.png, empty.png     a set of card faces
         cards_2/         ...                              (as many sets as you like)
-        sounds/          card_flip.mp3, card_placement.mp3, illegal_move.mp3,
-                         lose.mp3, shuffle.mp3, win.mp3
+        sounds/          card_flip.wav, card_placement.wav, illegal_move.wav,
+                         lose.wav, shuffle.wav, win.wav
 
     The "Faces" and "Back" buttons switch to the next card-face set and the
     next card back; the choice is remembered.  (An older single
@@ -578,7 +578,7 @@ class Sounds:
             self._next += 1
             try:
                 self.sources[name] = pyglet.media.load(
-                    os.path.join(self.folder, name + ".mp3"), streaming=False)
+                    os.path.join(self.folder, name + ".wav"), streaming=False)
             except Exception as exc:
                 if self._first_error is None:
                     self._first_error = exc
@@ -586,9 +586,6 @@ class Sounds:
             return False
         if self._first_error is not None:
             log(f"Some sounds could not be loaded: {self._first_error}")
-            if not self.sources:
-                print("On Linux, pyglet needs FFmpeg to play MP3 files "
-                      "(for example: sudo apt install ffmpeg).", file=sys.stderr)
         return True
 
     def play(self, name):
