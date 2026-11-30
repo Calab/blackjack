@@ -190,6 +190,19 @@ def safe_delete(obj):
             pass
 
 
+def _screen_limit(screen):
+    """The biggest window (width, height) that fits on a monitor, in the units the
+    Window constructor takes. On macOS that is the visible area (no menu bar or
+    Dock) less the title bar; elsewhere it is the whole monitor."""
+    if sys.platform == "darwin":
+        try:
+            vf = screen._ns_screen.visibleFrame()
+            return int(vf.size.width), int(vf.size.height) - 30
+        except Exception:
+            pass
+    return screen.width, screen.height
+
+
 def get_screens():
     try:
         module = getattr(pyglet, "display", None)
@@ -1024,8 +1037,9 @@ class BlackjackWindow(pyglet.window.Window):
         screens = get_screens()
         if screens:
             biggest = max(screens, key=lambda s: s.width * s.height)
-            width = min(width, biggest.width)
-            height = min(height, biggest.height)
+            limit_w, limit_h = _screen_limit(biggest)
+            width = min(width, limit_w)
+            height = min(height, limit_h)
         return width, height
 
     def _restore_position(self, win, width, height):
@@ -1046,8 +1060,9 @@ class BlackjackWindow(pyglet.window.Window):
     def remember_geometry(self):
         win = self.saved["window"]
         try:
-            width, height = self.get_size()
-            win["width"], win["height"] = int(width), int(height)
+            ratio = self.scale if sys.platform == "darwin" else 1.0
+            width, height = self.get_size()   # framebuffer pixels on a Retina Mac
+            win["width"], win["height"] = int(width / ratio), int(height / ratio)
         except Exception:
             pass
         try:

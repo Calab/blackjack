@@ -29,7 +29,7 @@
   <releases>
     <release version="1.0.2" date="2026-11-30">
       <description>
-        <p>Added a Windows installer and macOS disk images, and an Installation section in the README.</p>
+        <p>Added a Windows installer and macOS disk images, an Installation section in the README, and fixed a window that opened too large on Macs with Retina displays.</p>
       </description>
     </release>
     <release version="1.0.1" date="2026-11-30">
