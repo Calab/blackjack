@@ -25,6 +25,9 @@ Rules
       pays 2:1 if the dealer has Blackjack).
     * Bets are whole dollars, $1 minimum.
 
+The globe button (bottom left) opens the GitHub releases page, or the Snap Store page when
+installed from the Snap Store.
+
 Keys:  H = Hit,  S = Stand,  D = Double,  P = Split,  I / N = take / decline Insurance,
        Enter or Space = Deal
 
@@ -44,6 +47,7 @@ import re
 import shutil
 import sys
 import time
+import webbrowser
 import zlib
 
 import pyglet
@@ -56,6 +60,8 @@ from csd_blackjack import __version__
 # Settings
 # --------------------------------------------------------------------------
 APP_NAME = "csd-blackjack"
+RELEASES_URL = "https://github.com/Calab/blackjack/releases"
+SNAP_STORE_URL = "https://snapcraft.io/csd-blackjack"
 OLD_APP_NAME = "blackjack"              # settings are copied from here once, if found
 START_MONEY = 500
 NUM_DECKS = 6
@@ -176,6 +182,13 @@ def fmt_money(value):
 def set_text(label, text):
     if label.text != text:
         label.text = text
+
+
+def from_snap_store():
+    """True when running as a snap installed from the Snap Store, which updates itself.
+    Store revisions are plain numbers; a local --dangerous install gets one like "x1"."""
+    return (os.environ.get("SNAP_NAME") == APP_NAME
+            and os.environ.get("SNAP_REVISION", "").isdigit())
 
 
 def lighten(color):
@@ -682,6 +695,52 @@ class Button:
         self.label.draw()
 
 
+class GlobeButton(Button):
+    """A small globe icon that opens a web page; `tip` is shown on mouseover."""
+    COLOR = (50, 90, 160, 255)
+    LINE = (170, 190, 220, 255)
+
+    def __init__(self, callback, tip):
+        super().__init__("", callback)
+        self.tip = tip
+        self.disc = None
+        self.lines = []
+
+    def place(self, x, y, w, h):
+        geom = (round(x), round(y), round(w), round(h))
+        if geom == self.geom:
+            return
+        self.geom = geom
+        for part in [self.disc] + self.lines:
+            safe_delete(part)
+        cx, cy, r = x + w / 2, y + h / 2, min(w, h) / 2 - 1
+        self.disc = shapes.Circle(cx, cy, r, segments=32, color=self.COLOR)
+
+        def ring(rx, ry):
+            return [(cx + rx * math.cos(a * math.tau / 32), cy + ry * math.sin(a * math.tau / 32))
+                    for a in range(32)]
+
+        def line(*pts, closed=False):
+            self.lines.append(shapes.MultiLine(*pts, closed=closed, thickness=1.2,
+                                               color=self.LINE))
+        self.lines = []
+        line(*ring(r, r), closed=True)                  # outline
+        line(*ring(r * 0.5, r), closed=True)            # curved meridian
+        line((cx - r, cy), (cx + r, cy))                # equator
+        line((cx, cy - r), (cx, cy + r))                # central meridian
+        for k in (-0.5, 0.5):                           # latitudes
+            half = r * math.sqrt(1 - k * k)
+            line((cx - half, cy + r * k), (cx + half, cy + r * k))
+
+    def draw(self):
+        if self.disc is None:
+            return
+        self.disc.color = lighten(self.COLOR) if self.hover else self.COLOR
+        self.disc.draw()
+        for ln in self.lines:
+            ln.draw()
+
+
 class CardSprite:
     """One card on the table: a sprite that glides toward a target position."""
 
@@ -978,7 +1037,7 @@ class BlackjackWindow(pyglet.window.Window):
         self.btn_clear = Button("New Player", self.clear_stats_clicked, font_size=13)
         self.chip_buttons = [Button(f"${v}", lambda v=v: self.add_bet(v)) for v in CHIP_VALUES]
         self.btn_allin = Button("All In", self.all_in)
-        self.btn_clearbet = Button("Clear Bet", self.clear_bet)
+        self.btn_clearbet = Button("Clear Bet", self.clear_bet, font_size=13)
         self.btn_deal = Button("DEAL", self.start_round, color=BTN_GREEN)
         self.btn_hit = Button("Hit (H)", self.action_hit)
         self.btn_stand = Button("Stand (S)", self.action_stand)
@@ -986,11 +1045,16 @@ class BlackjackWindow(pyglet.window.Window):
         self.btn_split = Button("Split (P)", self.action_split)
         self.btn_ins_yes = Button("Insurance (I)", self.take_insurance, color=BTN_GREEN)
         self.btn_ins_no = Button("No Insurance (N)", self.decline_insurance)
+        self.store_install = from_snap_store()
+        self.btn_globe = GlobeButton(
+            self.open_web_page,
+            "Snap Store page" if self.store_install else "GitHub released versions")
+        self._tip = None
         self.btn_faces = Button("", self.next_faces, font_size=12)
         self.btn_back = Button("", self.next_back, font_size=12)
         self.top_buttons = [self.btn_sound, self.btn_clear]
         self.style_buttons = [self.btn_faces, self.btn_back]
-        self.fixed_buttons = self.top_buttons + self.style_buttons   # always shown
+        self.fixed_buttons = self.top_buttons + self.style_buttons + [self.btn_globe]   # always shown
         self.all_buttons = (self.fixed_buttons + self.chip_buttons +
                             [self.btn_allin, self.btn_clearbet, self.btn_deal,
                              self.btn_hit, self.btn_stand, self.btn_double, self.btn_split,
@@ -1180,20 +1244,21 @@ class BlackjackWindow(pyglet.window.Window):
         W, H = self.width, self.height
         buttons = self.active_buttons()
         if buttons:
-            gap, margin = 10, 20
+            gap, margin, margin_left = 10, 20, 56     # (room for the globe button on the left)
             if self.phase == "player":
                 weights = [1.2] * len(buttons)
             elif self.phase == "insurance":
                 weights = [1.7] * len(buttons)
             else:
                 weights = [1.7 if b is self.btn_deal else 1.0 for b in buttons]
-            avail = W - 2 * margin - gap * (len(buttons) - 1)
+            avail = W - margin_left - margin - gap * (len(buttons) - 1)
             unit = min(avail / sum(weights), 150)
             total = unit * sum(weights) + gap * (len(buttons) - 1)
-            x = (W - total) / 2
+            x = max(margin_left, (W - total) / 2)
             for button, weight in zip(buttons, weights):
                 button.place(x, 16, unit * weight, 48)
                 x += unit * weight + gap
+        self.btn_globe.place(16, 16 + (48 - 28) / 2, 28, 28)
         top_y = H - self.top_h / 2 - 17
         self.btn_clear.place(W - 16 - 118, top_y, 118, 34)
         self.btn_sound.place(W - 16 - 118 - 8 - 118, top_y, 118, 34)
@@ -1203,6 +1268,28 @@ class BlackjackWindow(pyglet.window.Window):
         style_y = H - self.top_h - 2 - 14 - 32
         self.btn_faces.place(16, style_y, style_w, 32)
         self.btn_back.place(16, style_y - 40, style_w, 32)
+
+    def open_web_page(self):
+        """The Snap Store page for a Store snap, the GitHub releases page otherwise."""
+        try:
+            webbrowser.open(SNAP_STORE_URL if self.store_install else RELEASES_URL)
+        except Exception:
+            pass
+
+    def draw_tooltip(self):
+        g = self.btn_globe
+        if not g.hover or not g.geom:
+            return
+        x, y, w, h = g.geom
+        if self._tip is None:
+            self._tip = pyglet.text.Label(g.tip, font_size=12, color=WHITE,
+                                          anchor_x="left", anchor_y="center")
+        lab = self._tip
+        lab.x, lab.y = x + 6, y + h + 26
+        bg = shapes.BorderedRectangle(lab.x - 6, lab.y - 12, lab.content_width + 12, 24,
+                                      border=1, color=(30, 38, 34), border_color=BTN_BORDER)
+        bg.draw()
+        lab.draw()
 
     def set_phase(self, phase):
         self.phase = phase
@@ -1987,6 +2074,7 @@ class BlackjackWindow(pyglet.window.Window):
         self.lbl_bet.draw()
         for button in self.fixed_buttons + self.active_buttons():
             button.draw()
+        self.draw_tooltip()
 
     # ------------------------------------------------------------------
     # Input
