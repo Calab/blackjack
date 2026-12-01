@@ -697,8 +697,8 @@ class Button:
 
 class GlobeButton(Button):
     """A small globe icon that opens a web page; `tip` is shown on mouseover."""
-    COLOR = (50, 90, 160, 255)
-    LINE = (170, 190, 220, 255)
+    COLOR, COLOR_HOVER = (50, 90, 160, 255), (70, 120, 200, 255)
+    LINE, LINE_HOVER = (170, 190, 220, 255), (225, 235, 250, 255)
 
     def __init__(self, callback, tip):
         super().__init__("", callback)
@@ -735,9 +735,10 @@ class GlobeButton(Button):
     def draw(self):
         if self.disc is None:
             return
-        self.disc.color = lighten(self.COLOR) if self.hover else self.COLOR
+        self.disc.color = self.COLOR_HOVER if self.hover else self.COLOR
         self.disc.draw()
         for ln in self.lines:
+            ln.color = self.LINE_HOVER if self.hover else self.LINE
             ln.draw()
 
 
