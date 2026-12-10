@@ -27,6 +27,11 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="1.0.3" date="2026-12-10">
+      <description>
+        <p>Added an RPM package for Fedora and other RPM-based distributions, removed the Snap package, and made the globe button always open the GitHub releases page.</p>
+      </description>
+    </release>
     <release version="1.0.2" date="2026-11-30">
       <description>
         <p>Added a Windows installer and macOS disk images, an Installation section in the README, and fixed a window that opened too large on Macs with Retina displays.</p>

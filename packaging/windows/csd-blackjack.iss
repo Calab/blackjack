@@ -1,6 +1,6 @@
 ; Inno Setup script for the Windows installer.
 ; Built by the release workflow, which passes the version and output folder:
-;   ISCC /DAppVersion=1.0.2 /DSourceExe=<path to csd-blackjack.exe> /O<out dir> csd-blackjack.iss
+;   ISCC /DAppVersion=1.0.3 /DSourceExe=<path to csd-blackjack.exe> /O<out dir> csd-blackjack.iss
 ; Per-user install by default (no admin prompt); the user may choose all-users.
 
 #ifndef AppVersion
