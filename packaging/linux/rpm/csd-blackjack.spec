@@ -1,3 +1,8 @@
+# The binary is a PyInstaller bundle: stripping it or splitting out debuginfo
+# can corrupt it, so leave it exactly as built.
+%global debug_package %{nil}
+%global __strip /bin/true
+
 Name:           csd-blackjack
 Version:        %{pkg_version}
 Release:        1%{?dist}
@@ -10,8 +15,11 @@ Source2:        ca.csd.blackjack.metainfo.xml
 Source3:        ca.csd.blackjack.png
 Source4:        LICENSE
 
-Requires:       openal-soft
-Requires:       pulseaudio-libs
+# Required by soname rather than package name, so it resolves on Fedora, RHEL
+# and openSUSE alike (the libraries are loaded at run time, so rpm does not
+# detect them on its own).
+Requires:       libopenal.so.1()(64bit)
+Requires:       libpulse.so.0()(64bit)
 
 %description
 CSD Blackjack is a blackjack card game for the desktop, with splitting,

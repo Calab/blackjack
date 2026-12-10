@@ -28,10 +28,6 @@ __pycache__/
 
 # 5. Linux packaging metadata & icons (keeping deb/rpm build outputs ignored)
 !packaging/linux/
-!snap/
-!snap/snapcraft.yaml
-!snap/gui/
-!snap/gui/**
 !packaging/linux/*.desktop
 !packaging/linux/*.metainfo.xml
 !packaging/linux/icons/

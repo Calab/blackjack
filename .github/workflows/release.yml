@@ -50,11 +50,6 @@ jobs:
       - name: Build with PyInstaller
         run: python -m PyInstaller --clean --noconfirm packaging/pyinstaller/csd-blackjack.spec
 
-      - name: Build the snap (Linux only)
-        if: runner.os == 'Linux'
-        id: snap
-        uses: snapcore/action-build@v1   # packs snap/snapcraft.yaml around dist/
-
       - name: Install RPM build tools (Linux only)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes rpm
@@ -70,7 +65,6 @@ jobs:
               cp packaging/linux/deb/build/*.deb out/
               bash packaging/linux/rpm/build-rpm.sh
               cp packaging/linux/rpm/build/*.rpm out/
-              cp "${{ steps.snap.outputs.snap }}" out/
               ;;
             Windows)
               cp dist/csd-blackjack.exe "out/csd-blackjack-$VERSION-${{ matrix.label }}.exe"
@@ -114,6 +108,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Upload the extracted files as separate release assets, not a ZIP bundle.
           gh release create "$GITHUB_REF_NAME" files/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "CSD Blackjack $GITHUB_REF_NAME" \

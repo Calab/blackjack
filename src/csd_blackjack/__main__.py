@@ -25,8 +25,7 @@ Rules
       pays 2:1 if the dealer has Blackjack).
     * Bets are whole dollars, $1 minimum.
 
-The globe button (bottom left) opens the GitHub releases page, or the Snap Store page when
-installed from the Snap Store.
+The globe button (bottom left) opens the GitHub releases page.
 
 Keys:  H = Hit,  S = Stand,  D = Double,  P = Split,  I / N = take / decline Insurance,
        Enter or Space = Deal
@@ -61,7 +60,6 @@ from csd_blackjack import __version__
 # --------------------------------------------------------------------------
 APP_NAME = "csd-blackjack"
 RELEASES_URL = "https://github.com/Calab/blackjack/releases"
-SNAP_STORE_URL = "https://snapcraft.io/csd-blackjack"
 OLD_APP_NAME = "blackjack"              # settings are copied from here once, if found
 START_MONEY = 500
 NUM_DECKS = 6
@@ -182,13 +180,6 @@ def fmt_money(value):
 def set_text(label, text):
     if label.text != text:
         label.text = text
-
-
-def from_snap_store():
-    """True when running as a snap installed from the Snap Store, which updates itself.
-    Store revisions are plain numbers; a local --dangerous install gets one like "x1"."""
-    return (os.environ.get("SNAP_NAME") == APP_NAME
-            and os.environ.get("SNAP_REVISION", "").isdigit())
 
 
 def lighten(color):
@@ -1046,10 +1037,7 @@ class BlackjackWindow(pyglet.window.Window):
         self.btn_split = Button("Split (P)", self.action_split)
         self.btn_ins_yes = Button("Insurance (I)", self.take_insurance, color=BTN_GREEN)
         self.btn_ins_no = Button("No Insurance (N)", self.decline_insurance)
-        self.store_install = from_snap_store()
-        self.btn_globe = GlobeButton(
-            self.open_web_page,
-            "Snap Store page" if self.store_install else "GitHub released versions")
+        self.btn_globe = GlobeButton(self.open_web_page, "GitHub releases")
         self._tip = None
         self.btn_faces = Button("", self.next_faces, font_size=12)
         self.btn_back = Button("", self.next_back, font_size=12)
@@ -1271,9 +1259,9 @@ class BlackjackWindow(pyglet.window.Window):
         self.btn_back.place(16, style_y - 40, style_w, 32)
 
     def open_web_page(self):
-        """The Snap Store page for a Store snap, the GitHub releases page otherwise."""
+        """Open the GitHub releases page."""
         try:
-            webbrowser.open(SNAP_STORE_URL if self.store_install else RELEASES_URL)
+            webbrowser.open(RELEASES_URL)
         except Exception:
             pass
 
