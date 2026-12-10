@@ -55,6 +55,10 @@ jobs:
         id: snap
         uses: snapcore/action-build@v1   # packs snap/snapcraft.yaml around dist/
 
+      - name: Install RPM build tools (Linux only)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes rpm
+
       - name: Package the result
         run: |
           VERSION="$(python packaging/version.py)"
@@ -64,6 +68,8 @@ jobs:
               cp dist/csd-blackjack "out/csd-blackjack-$VERSION-${{ matrix.label }}"
               bash packaging/linux/deb/build-deb.sh
               cp packaging/linux/deb/build/*.deb out/
+              bash packaging/linux/rpm/build-rpm.sh
+              cp packaging/linux/rpm/build/*.rpm out/
               cp "${{ steps.snap.outputs.snap }}" out/
               ;;
             Windows)

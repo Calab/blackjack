@@ -14,9 +14,10 @@ The downloads are not yet code-signed, so Windows SmartScreen may say "Windows p
 CSD Blackjack to Applications. The app is not yet signed or notarized, so the first time, right-click (or Control-click) the app
 and choose Open, then confirm. You may need to do this from Applications rather than from inside the disk image.
 
-**Linux:** install the `.deb` with `sudo apt install ./csd-blackjack_<version>_amd64.deb`, or the `.snap` with
-`sudo snap install --dangerous csd-blackjack_<version>_amd64.snap`. There is also a single-file `csd-blackjack-<version>-linux-x86_64`
-binary: make it executable with `chmod +x` and run it.
+**Linux:** install the `.deb` with `sudo apt install ./csd-blackjack_<version>_amd64.deb`, the `.rpm` with
+`sudo dnf install ./csd-blackjack-<version>-1.x86_64.rpm`, or the `.snap` with
+`sudo snap install --dangerous csd-blackjack_<version>_amd64.snap`. There is also a single-file
+`csd-blackjack-<version>-linux-x86_64` binary: make it executable with `chmod +x` and run it.
 
 ## Run from source
 

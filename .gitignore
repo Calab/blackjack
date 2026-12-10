@@ -26,7 +26,7 @@ __pycache__/
 !packaging/pyinstaller/
 !packaging/pyinstaller/*.spec
 
-# 5. Linux packaging metadata & icons (keeping deb/build/ ignored)
+# 5. Linux packaging metadata & icons (keeping deb/rpm build outputs ignored)
 !packaging/linux/
 !snap/
 !snap/snapcraft.yaml
@@ -40,6 +40,9 @@ __pycache__/
 !packaging/linux/deb/control
 !packaging/linux/deb/copyright
 !packaging/linux/deb/build-deb.sh
+!packaging/linux/rpm/
+!packaging/linux/rpm/csd-blackjack.spec
+!packaging/linux/rpm/build-rpm.sh
 
 # 6. Windows & macOS icons
 !packaging/windows/
