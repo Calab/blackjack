@@ -21,6 +21,7 @@ packaging or the workflow in one, check the other two.
 - Each release needs a new `<release>` entry at the TOP of `<releases>` in `packaging/linux/ca.csd.blackjack.metainfo.xml`.
 - Push the branch before the tag. `git push` does not push tags.
 - Linux packages: `.deb` and `.rpm`. The globe button opens the GitHub Releases page.
+- The workflow renames the `.deb` and `.rpm` to `csd-blackjack-<ver>-linux-x86_64.*` in all three apps; the README install lines depend on this.
 - Builds are unsigned. Do not push, tag or publish without being asked.
 - Workflow actions must run on Node 24 (checkout v6, setup-python v6, upload-artifact v6, download-artifact v7).
 - Test workflow changes with `gh workflow run release.yml --ref main` before tagging. macOS arm64 runners sometimes never start; re-run.
@@ -34,6 +35,8 @@ Fedora and openSUSE) and `_build_id_links none` on purpose (every PyInstaller bi
 
 ## Known differences from the sibling apps
 
-- The `.deb` and `.rpm` keep the native names and ride inside the Linux artifact (blackbox uploads them as separate artifacts).
+- The `.deb` and `.rpm` ride inside the Linux artifact (blackbox uploads them as separate artifacts).
 - The workflow runs `apt-get update` before installing `rpm`; the others do not.
 - Needs `pillow` (blackbox does not).
+- `.desktop` `StartupWMClass` is `Blackjack`: it must equal the window caption in `__main__.py` (pyglet derives the X11 `WM_CLASS` from it). Change both together.
+- `.vscode/` (a debug launch config) is local only.

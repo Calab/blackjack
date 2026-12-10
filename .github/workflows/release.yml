@@ -62,9 +62,9 @@ jobs:
             Linux)
               cp dist/csd-blackjack "out/csd-blackjack-$VERSION-${{ matrix.label }}"
               bash packaging/linux/deb/build-deb.sh
-              cp packaging/linux/deb/build/*.deb out/
+              cp packaging/linux/deb/build/*.deb "out/csd-blackjack-$VERSION-${{ matrix.label }}.deb"
               bash packaging/linux/rpm/build-rpm.sh
-              cp packaging/linux/rpm/build/*.rpm out/
+              cp packaging/linux/rpm/build/*.rpm "out/csd-blackjack-$VERSION-${{ matrix.label }}.rpm"
               ;;
             Windows)
               cp dist/csd-blackjack.exe "out/csd-blackjack-$VERSION-${{ matrix.label }}.exe"
